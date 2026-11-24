@@ -1,4 +1,6 @@
 *firebase-key.json
+firebase-key/
+firebase-key*
 *.json.secret
 [Bb]in/
 [Oo]bj/
