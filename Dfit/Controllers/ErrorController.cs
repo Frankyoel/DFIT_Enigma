@@ -20,6 +20,10 @@ namespace Dfit.Controllers
                 case 404:
                     ViewBag.ErrorMessage = "La página o rutina de DFIT POWER que buscas no existe o fue movida.";
                     return View("404");
+                case 423:
+                case 429:
+                    ViewBag.ErrorMessage = "Acceso Bloqueado Temporalmente. Has superado el límite de intentos permitidos en DFIT POWER. Por favor, espera a que expire el tiempo de penalización.";
+                    return View("423");
                 default:
                     ViewBag.ErrorMessage = "Ocurrió un error inesperado en nuestro sistema de entrenamiento. Inténtalo más tarde.";
                     return View("500");
