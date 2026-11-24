@@ -83,6 +83,7 @@ namespace Dfit.Controllers
                 var estadoIp = _rateLimiter.Verificar("login", null, ipCliente);
                 if (estadoIp.EstaBloqueado)
                 {
+                    Response.StatusCode = StatusCodes.Status423Locked;
                     ViewData["EstaBloqueado"] = true;
                     ViewData["SegundosRestantesBloqueo"] = (int)Math.Max(1, estadoIp.TiempoRestanteBloqueo.TotalSeconds);
                     ModelState.AddModelError("", estadoIp.MensajeBloqueo ?? "Acceso bloqueado temporalmente por exceso de intentos.");
@@ -103,8 +104,12 @@ namespace Dfit.Controllers
             ViewData["HideSidebar"] = true;
             ViewData["ReturnUrl"] = returnUrl;
 
+            // Sanitización proactiva (Obs. Semana 10): Normalizar correo desde el inicio
+            model.Correo = model.Correo?.Trim().ToLowerInvariant() ?? string.Empty;
+
             if (!ModelState.IsValid)
             {
+                Response.StatusCode = StatusCodes.Status400BadRequest;
                 return View(model);
             }
 
@@ -118,6 +123,10 @@ namespace Dfit.Controllers
             {
                 _logger.LogWarning("Intento de login denegado por bloqueo temporal: Correo={Email}, IP={Ip}, TiempoRestante={Tiempo}",
                     model.Correo, ipCliente, estadoAcceso.TiempoRestanteBloqueo);
+
+                // Obs. Semana 14: Los códigos de respuesta cuando bloquea la cuenta no deben ser 200, deben ser códigos de error
+                Response.StatusCode = StatusCodes.Status423Locked;
+
                 ViewData["EstaBloqueado"] = true;
                 ViewData["SegundosRestantesBloqueo"] = (int)Math.Max(1, estadoAcceso.TiempoRestanteBloqueo.TotalSeconds);
                 model.Password = string.Empty;
@@ -127,7 +136,7 @@ namespace Dfit.Controllers
 
             try
             {
-                var correoNormalizado = model.Correo.Trim();
+                var correoNormalizado = model.Correo;
 
                 // 1. Validar si el correo existe en el sistema (sin consumir intentos del RateLimiter)
                 var query = _db.Collection("Usuarios")
@@ -138,6 +147,7 @@ namespace Dfit.Controllers
                 if (snapshot.Documents.Count == 0)
                 {
                     _logger.LogInformation("Intento de acceso con correo no registrado: {Email} desde IP {Ip}", correoNormalizado, ipCliente);
+                    Response.StatusCode = StatusCodes.Status401Unauthorized;
                     ModelState.AddModelError("Correo", "El correo electrónico ingresado no se encuentra asociado a ninguna cuenta registrada.");
                     return View(model);
                 }
@@ -154,9 +164,16 @@ namespace Dfit.Controllers
 
                     if (estadoFallo.EstaBloqueado)
                     {
+                        // Obs. Semana 14: Código de error HTTP 423 al bloquear
+                        Response.StatusCode = StatusCodes.Status423Locked;
                         ViewData["EstaBloqueado"] = true;
                         ViewData["SegundosRestantesBloqueo"] = (int)Math.Max(1, estadoFallo.TiempoRestanteBloqueo.TotalSeconds);
                         model.Password = string.Empty;
+                    }
+                    else
+                    {
+                        // Si aún tiene intentos disponibles, responder 401 Unauthorized
+                        Response.StatusCode = StatusCodes.Status401Unauthorized;
                     }
 
                     ModelState.AddModelError("Password", estadoFallo.MensajeBloqueo ?? "Contraseña incorrecta.");
@@ -165,6 +182,7 @@ namespace Dfit.Controllers
 
                 if (!IsUserActive(userDoc))
                 {
+                    Response.StatusCode = StatusCodes.Status403Forbidden;
                     ModelState.AddModelError("", "Tu cuenta ha sido desactivada. Contacta al administrador.");
                     return View(model);
                 }
