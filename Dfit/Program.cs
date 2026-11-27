@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Dfit.Models;
 using Dfit.Models.Patterns.Singleton;
 using Dfit.Models.Patterns.Proxy;
@@ -61,7 +60,6 @@ builder.Services.AddAuthorization();
 // Configurar Firebase y Firestore mediante variables de entorno (.env / Render)
 FirebaseConfig.Configure(builder);
 
-// builder.Services.AddDbContext<AppDbContext>(...); // Eliminado en migración a Firebase
 
 builder.Services.AddSingleton<IQRTokenService, QRTokenManager>();
 builder.Services.AddSingleton<IRateLimiter, RateLimiter>();
