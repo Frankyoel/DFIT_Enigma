@@ -11,6 +11,10 @@ namespace PruebasUnitarias
     {
         [TestMethod]
         [TestProperty("Caso", "CP-IP-001")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void ObtenerIpCliente_ConCabeceraCloudflare_RetornaIpRealDelCliente()
         {
             var context = new DefaultHttpContext();
@@ -23,6 +27,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-IP-002")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void ObtenerIpCliente_ConXForwardedForMultiple_RetornaPrimeraIpPublica()
         {
             var context = new DefaultHttpContext();
@@ -35,6 +43,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-IP-003")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void ObtenerIpCliente_ConPuertoEnIp_LimpiaPuertoCorrectamente()
         {
             var context = new DefaultHttpContext();
@@ -47,6 +59,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-IP-004")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void EsIpLoopbackOPrivada_IdentificaLocalhostYRedesInternas()
         {
             Comprobar(true, IpHelper.EsIpLoopbackOPrivada("127.0.0.1"));
@@ -58,6 +74,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-IP-005")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void EsIpPublica_IdentificaIpsPublicasDeInternet()
         {
             Comprobar(true, IpHelper.EsIpPublica("200.48.12.34"));

@@ -43,6 +43,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-CAPTCHA-001")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public async Task ValidarToken_TokenNuloEnProduccion_RetornaFalse()
         {
             var env = new DummyWebEnvironment { EnvironmentName = "Production" };
@@ -57,6 +61,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-CAPTCHA-002")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public async Task ValidarToken_TokenVacioEnProduccion_RetornaFalse()
         {
             var env = new DummyWebEnvironment { EnvironmentName = "Production" };
@@ -71,6 +79,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-CAPTCHA-003")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public async Task ValidarToken_BypassDevHabilitadoEnDesarrollo_RetornaTrue()
         {
             var variablePrevia = Environment.GetEnvironmentVariable("CAPTCHA_BYPASS_DEV");
@@ -94,6 +106,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-CAPTCHA-004")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public async Task ValidarToken_TokenDummyOficialEnDesarrollo_RetornaTrue()
         {
             var env = new DummyWebEnvironment { EnvironmentName = "Development" };
@@ -110,6 +126,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-CAPTCHA-005")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public async Task ValidarToken_RespuestaExitosaCloudflare_RetornaTrue()
         {
             var env = new DummyWebEnvironment { EnvironmentName = "Production" };
@@ -138,6 +158,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-CAPTCHA-006")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public async Task ValidarToken_RespuestaFallidaCloudflare_RetornaFalse()
         {
             var env = new DummyWebEnvironment { EnvironmentName = "Production" };

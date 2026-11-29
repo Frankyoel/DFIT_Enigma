@@ -35,6 +35,10 @@ public class RegistroValidacionTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-SEC-001")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void Password_ConSecuenciaNumerica123456789_RechazaPorNoCumplirOWASP()
     {
         var modelo = CrearModeloBase();
@@ -50,6 +54,10 @@ public class RegistroValidacionTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-SEC-002")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void Password_SinSimbolosOCombinacion_RechazaPorFaltaDeEntropia()
     {
         var modelo = CrearModeloBase();
@@ -65,6 +73,10 @@ public class RegistroValidacionTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-SEC-003")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void Password_QueIncluyeDNI_RechazaPorContenerIdentificador()
     {
         var modelo = CrearModeloBase();
@@ -81,6 +93,10 @@ public class RegistroValidacionTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-SEC-004")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void Password_RobustaOWASP_PasaValidacionConExito()
     {
         var modelo = CrearModeloBase();
@@ -95,6 +111,10 @@ public class RegistroValidacionTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-SEC-005")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void UsuarioBuilder_SetDatosIdentidad_AsignaDniYCelularCorrectamente()
     {
         var builder = new UsuarioBuilder();

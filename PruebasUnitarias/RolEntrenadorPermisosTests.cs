@@ -53,6 +53,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-001")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void PermisosHelper_UsuarioConRolEntrenador_EsEntrenadorRetornaTrue()
     {
         var principal = CrearPrincipalConRol(PermisosHelper.RolEntrenador);
@@ -64,6 +68,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-002")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void PermisosHelper_UsuarioConRolEntrenador_EsAdminOEntrenadorRetornaTrue()
     {
         var principal = CrearPrincipalConRol(PermisosHelper.RolEntrenador);
@@ -75,6 +83,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-003")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_CreateRutina_PermiteAccesoAEntrenadorYAdmin()
     {
         var rolesPermitidos = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.CreateRutina), Type.EmptyTypes);
@@ -88,6 +100,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-004")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_EditRutina_PermiteAccesoAEntrenadorYAdmin()
     {
         var rolesPermitidos = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.EditRutina), new[] { typeof(string) });
@@ -100,6 +116,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-005")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_DeleteRutina_PermiteAccesoAEntrenadorYAdmin()
     {
         var rolesPermitidos = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.DeleteRutina), new[] { typeof(string) });
@@ -112,6 +132,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-006")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_CreateHorario_PermiteAccesoAEntrenadorYAdmin()
     {
         var rolesPermitidos = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.CreateHorario), Type.EmptyTypes);
@@ -128,6 +152,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-007")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_ReporteFinanciero_DeniegaAccesoAEntrenador()
     {
         // El endpoint solo debe autorizar "Admin", por ende el Entrenador es expulsado
@@ -141,6 +169,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-008")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_RegistrarPago_DeniegaAccesoAEntrenador()
     {
         // RegistrarPago está reservado únicamente para Admin y Recepcionista
@@ -154,6 +186,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-009")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_CreateMembresia_DeniegaAccesoAEntrenador()
     {
         // Gestión del catálogo de membresías está reservado exclusivamente para Admin
@@ -167,6 +203,10 @@ public class RolEntrenadorPermisosTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ROL-ENT-010")]
+
+    [TestProperty("HU", "HU-01")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_CreateUser_DeniegaAccesoAEntrenador()
     {
         // Crear usuarios administrativos está reservado para Admin

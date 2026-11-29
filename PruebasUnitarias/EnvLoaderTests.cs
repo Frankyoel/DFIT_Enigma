@@ -44,6 +44,10 @@ public class EnvLoaderTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENV-001")]
+
+    [TestProperty("HU", "HU-07")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void LoadFile_CargaVariablesSimplesYConComillas()
     {
         var simple = NuevaVariable();
@@ -59,6 +63,10 @@ public class EnvLoaderTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENV-002")]
+
+    [TestProperty("HU", "HU-07")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void LoadFile_NoSobrescribeVariableExistenteDelSistema()
     {
         var clave = NuevaVariable();
@@ -72,6 +80,10 @@ public class EnvLoaderTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENV-003")]
+
+    [TestProperty("HU", "HU-07")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void LoadFile_ValorMultilinea_ConservaSaltosDeLinea()
     {
         var clave = NuevaVariable();
@@ -84,6 +96,10 @@ public class EnvLoaderTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENV-004")]
+
+    [TestProperty("HU", "HU-07")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void LoadFile_ArchivoInexistente_NoCreaArchivoNiAlteraVariable()
     {
         var clave = NuevaVariable();
@@ -97,6 +113,10 @@ public class EnvLoaderTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENV-005")]
+
+    [TestProperty("HU", "HU-07")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void LoadFile_LineasInvalidas_IgnoraYConservaIgualesDentroDelValor()
     {
         var clave = NuevaVariable();
