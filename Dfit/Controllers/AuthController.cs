@@ -28,19 +28,31 @@ namespace Dfit.Controllers
         private readonly ISubject _userRegistrationSubject;
         private readonly IRateLimiter _rateLimiter;
         private readonly IPasswordHasherService _passwordHasher;
+        private readonly ICaptchaValidatorService _captchaValidator;
+        private readonly ITrustedDeviceService _trustedDeviceService;
 
         public AuthController(
             ILogger<AuthController> logger,
             FirestoreDb db,
             ISubject userRegistrationSubject,
             IPasswordHasherService passwordHasher,
+            ICaptchaValidatorService captchaValidator,
+            ITrustedDeviceService trustedDeviceService,
             IRateLimiter? rateLimiter = null)
         {
             _logger = logger;
             _db = db;
             _userRegistrationSubject = userRegistrationSubject;
             _passwordHasher = passwordHasher;
+            _captchaValidator = captchaValidator;
+            _trustedDeviceService = trustedDeviceService;
             _rateLimiter = rateLimiter ?? new RateLimiter();
+        }
+
+        private void PrepararViewDataCaptcha(bool requiereCaptcha)
+        {
+            ViewData["RequiereCaptcha"] = requiereCaptcha;
+            ViewData["TurnstileSiteKey"] = _captchaValidator.SiteKey;
         }
 
         // =========================================================================
@@ -52,7 +64,7 @@ namespace Dfit.Controllers
         [Route("")]
         [Route("login")]
         [Route("Auth/Login")]
-        public IActionResult Login(string? returnUrl = null)
+        public async Task<IActionResult> Login(string? returnUrl = null)
         {
             // Reverse Guard: Si el usuario ya está autenticado, redirigir al Dashboard
             if (User.Identity?.IsAuthenticated == true)
@@ -90,6 +102,10 @@ namespace Dfit.Controllers
                 }
             }
 
+            // Evaluar confianza de dispositivo para exigir o no el CAPTCHA
+            var esConfiable = await _trustedDeviceService.EsDispositivoConfiableAsync(HttpContext);
+            PrepararViewDataCaptcha(!esConfiable);
+
             return View();
         }
 
@@ -106,6 +122,11 @@ namespace Dfit.Controllers
 
             // Sanitización proactiva (Obs. Semana 10): Normalizar correo desde el inicio
             model.Correo = model.Correo?.Trim().ToLowerInvariant() ?? string.Empty;
+
+            // Evaluar estado previo de confianza del dispositivo
+            var esDispositivoConfiable = await _trustedDeviceService.EsDispositivoConfiableAsync(HttpContext);
+            var requiereCaptcha = !esDispositivoConfiable;
+            PrepararViewDataCaptcha(requiereCaptcha);
 
             if (!ModelState.IsValid)
             {
@@ -131,7 +152,26 @@ namespace Dfit.Controllers
                 ViewData["SegundosRestantesBloqueo"] = (int)Math.Max(1, estadoAcceso.TiempoRestanteBloqueo.TotalSeconds);
                 model.Password = string.Empty;
                 ModelState.AddModelError("", estadoAcceso.MensajeBloqueo ?? "Acceso bloqueado temporalmente por exceso de intentos.");
+                PrepararViewDataCaptcha(requiereCaptcha);
                 return View(model);
+            }
+
+            // Reverse Guard de Seguridad: Si el dispositivo no es confiable, validar obligatoriamente el token CAPTCHA
+            if (requiereCaptcha)
+            {
+                // Lectura explícita del token de Turnstile desde Request.Form para evitar pérdida por model binding
+                var turnstileToken = Request.HasFormContentType && Request.Form.TryGetValue("cf-turnstile-response", out var tokenVal)
+                    ? tokenVal.ToString()
+                    : null;
+
+                var captchaAprobado = await _captchaValidator.ValidarTokenAsync(turnstileToken, ipCliente);
+                if (!captchaAprobado)
+                {
+                    _logger.LogWarning("Validación de Turnstile fallida o token ausente para {Email} desde IP {Ip}", model.Correo, ipCliente);
+                    ModelState.AddModelError("", "Por favor completa la verificación de seguridad (CAPTCHA) para continuar.");
+                    PrepararViewDataCaptcha(true);
+                    return View(model);
+                }
             }
 
             try
@@ -149,6 +189,7 @@ namespace Dfit.Controllers
                     _logger.LogInformation("Intento de acceso con correo no registrado: {Email} desde IP {Ip}", correoNormalizado, ipCliente);
                     Response.StatusCode = StatusCodes.Status401Unauthorized;
                     ModelState.AddModelError("Correo", "El correo electrónico ingresado no se encuentra asociado a ninguna cuenta registrada.");
+                    PrepararViewDataCaptcha(requiereCaptcha);
                     return View(model);
                 }
 
@@ -161,6 +202,16 @@ namespace Dfit.Controllers
                     var estadoFallo = _rateLimiter.RegistrarFallo("login", correoNormalizado, ipParaRateLimit);
                     _logger.LogWarning("Contraseña incorrecta para {Email} desde IP {Ip}. Intentos restantes: {Restantes}, Bloqueado: {Bloqueado}",
                         correoNormalizado, ipCliente, estadoFallo.IntentosRestantes, estadoFallo.EstaBloqueado);
+
+                    // Protección adaptativa: Si se acumulan 3 o más fallos consecutivos (quedan <= 2 intentos sobre 5)
+                    // o el acceso queda bloqueado, revocar de inmediato la confianza del dispositivo y activar CAPTCHA
+                    var fallosAcumulados = RateLimiter.MaxIntentosPorDefecto - estadoFallo.IntentosRestantes;
+                    if (fallosAcumulados >= 3 || estadoFallo.EstaBloqueado)
+                    {
+                        _logger.LogWarning("[Seguridad] Umbral de 3 fallos alcanzado para {Email}. Revocando confianza de dispositivo.", correoNormalizado);
+                        await _trustedDeviceService.RevocarDispositivoActualAsync(HttpContext);
+                        requiereCaptcha = true;
+                    }
 
                     if (estadoFallo.EstaBloqueado)
                     {
@@ -177,6 +228,7 @@ namespace Dfit.Controllers
                     }
 
                     ModelState.AddModelError("Password", estadoFallo.MensajeBloqueo ?? "Contraseña incorrecta.");
+                    PrepararViewDataCaptcha(requiereCaptcha);
                     return View(model);
                 }
 
@@ -184,11 +236,24 @@ namespace Dfit.Controllers
                 {
                     Response.StatusCode = StatusCodes.Status403Forbidden;
                     ModelState.AddModelError("", "Tu cuenta ha sido desactivada. Contacta al administrador.");
+                    PrepararViewDataCaptcha(requiereCaptcha);
                     return View(model);
                 }
 
                 // Autenticación exitosa: restablecer el contador de intentos fallidos
                 _rateLimiter.RegistrarExito("login", correoNormalizado, ipParaRateLimit);
+
+                // Gestión de Dispositivo Confiable:
+                // Si el dispositivo ya era confiable y no requirió CAPTCHA, renovar su vigencia (Sliding Expiration de 60 días)
+                // Si requería CAPTCHA (primer login o tras revocación por fallos) y se autenticó exitosamente, registrarlo
+                if (esDispositivoConfiable && !requiereCaptcha)
+                {
+                    await _trustedDeviceService.RenovarAccesoDispositivoAsync(HttpContext);
+                }
+                else
+                {
+                    await _trustedDeviceService.RegistrarDispositivoConfiableAsync(HttpContext, userDoc.Id);
+                }
 
                 // Migración transparente: si la contraseña estaba almacenada en texto plano,
                 // rehashearla automáticamente para cumplir con OWASP A02:2021 sin afectar al usuario.
@@ -261,6 +326,7 @@ namespace Dfit.Controllers
             {
                 _logger.LogError(ex, "Error al autenticar usuario {Email}", model.Correo);
                 ModelState.AddModelError("", "Ocurrió un error inesperado al procesar el ingreso. Intente nuevamente.");
+                PrepararViewDataCaptcha(requiereCaptcha);
                 return View(model);
             }
         }

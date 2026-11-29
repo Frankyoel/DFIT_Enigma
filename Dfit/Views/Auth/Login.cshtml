@@ -4,6 +4,8 @@
     ViewData["Title"] = "Iniciar Sesión - DFIT Power";
     var estaBloqueado = (bool)(ViewData["EstaBloqueado"] ?? false);
     var segundosRestantes = (int)(ViewData["SegundosRestantesBloqueo"] ?? 0);
+    var requiereCaptcha = (bool)(ViewData["RequiereCaptcha"] ?? true);
+    var siteKey = (string)(ViewData["TurnstileSiteKey"] ?? "");
 }
 
 <!DOCTYPE html>
@@ -22,6 +24,12 @@
     <!-- Framework de estilos Bootstrap & Estilos DFIT -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/dfit-login.css" asp-append-version="true" />
+
+    @if (requiereCaptcha)
+    {
+        <!-- Script Cloudflare Turnstile -->
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    }
 </head>
 <body>
 
@@ -128,6 +136,17 @@
                     </label>
                     <a href="#" class="link-accent" id="linkForgotPassword" title="Recuperación de contraseña" style="font-size: 12.5px;">¿Olvidaste tu contraseña?</a>
                 </div>
+
+                @if (requiereCaptcha)
+                {
+                    <!-- Widget Cloudflare Turnstile en modo oscuro y centrado visualmente -->
+                    <div class="d-flex justify-content-center my-3" style="min-height: 65px;">
+                        <div class="cf-turnstile"
+                             data-sitekey="@siteKey"
+                             data-theme="dark"
+                             data-language="es"></div>
+                    </div>
+                }
 
                 <!-- Botón de Ingreso -->
                 <button type="submit" class="btn btn-primary" id="btnSubmitLogin" disabled="@(estaBloqueado ? "disabled" : null)">

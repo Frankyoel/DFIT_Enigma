@@ -56,6 +56,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddHttpClient();
 
 // Configurar Firebase y Firestore mediante variables de entorno (.env / Render)
 FirebaseConfig.Configure(builder);
@@ -64,6 +65,8 @@ FirebaseConfig.Configure(builder);
 builder.Services.AddSingleton<IQRTokenService, QRTokenManager>();
 builder.Services.AddSingleton<IRateLimiter, RateLimiter>();
 builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
+builder.Services.AddScoped<ICaptchaValidatorService, TurnstileCaptchaValidatorService>();
+builder.Services.AddScoped<ITrustedDeviceService, TrustedDeviceService>();
 builder.Services.AddScoped<RealGymAccess>();
 builder.Services.AddScoped<IGymAccess, GymAccessProxy>();
 builder.Services.AddScoped<PaymentContext>();
@@ -99,7 +102,9 @@ app.Use(async (context, next) =>
     // 1. Content Security Policy (CSP): lista blanca de orígenes para scripts, estilos y fuentes
     context.Response.Headers.Append("Content-Security-Policy",
         "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; " +
+        "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com; " +
+        "frame-src https://challenges.cloudflare.com; " +
+        "connect-src 'self' https://challenges.cloudflare.com; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com data:; " +
         "img-src 'self' data: https:; " +
