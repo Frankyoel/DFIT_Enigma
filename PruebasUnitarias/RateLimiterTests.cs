@@ -13,6 +13,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-001")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void Verificar_SinIntentosPrevios_PermiteAccesoConMaximosIntentos()
         {
             var limiter = new RateLimiter(maxIntentosPorDefecto: 5, relojUtc: () => _relojSimulado);
@@ -26,6 +30,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-002")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void RegistrarFallo_DecrementaIntentosRestantes()
         {
             var limiter = new RateLimiter(maxIntentosPorDefecto: 5, relojUtc: () => _relojSimulado);
@@ -41,6 +49,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-003")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void RegistrarFallo_AlAlcanzarLimite_BloqueaAccesoPorTiempoConfigurado()
         {
             var tiempoBloqueo = TimeSpan.FromMinutes(15);
@@ -58,6 +70,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-004")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void Verificar_CuandoEstaBloqueado_RetornaBloqueadoSinModificarEstado()
         {
             var limiter = new RateLimiter(maxIntentosPorDefecto: 2, relojUtc: () => _relojSimulado);
@@ -74,6 +90,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-005")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void RegistrarExito_RestableceContadorDeIntentos()
         {
             var limiter = new RateLimiter(maxIntentosPorDefecto: 5, relojUtc: () => _relojSimulado);
@@ -93,6 +113,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-006")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void RegistrarFallo_BloqueoPorIp_ProtegeContraPasswordSpraying()
         {
             var limiter = new RateLimiter(maxIntentosPorDefecto: 3, relojUtc: () => _relojSimulado);
@@ -111,6 +135,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-007")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void RegistrarFallo_BloqueoPorCuenta_ProtegeContraAtaqueDistribuido()
         {
             var limiter = new RateLimiter(maxIntentosPorDefecto: 3, relojUtc: () => _relojSimulado);
@@ -129,6 +157,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-008")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void Verificar_TrasExpirarTiempoDeBloqueo_RestauraAccesoAutomaticamente()
         {
             var tiempoBloqueo = TimeSpan.FromMinutes(15);
@@ -150,6 +182,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-009")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void Reutilizacion_MultiplesPantallas_AislaLimitesSinInterferirEntreSi()
         {
             // Demuestra la reutilización en distintas pantallas (Login vs Recuperar Contraseña vs Registro)
@@ -176,6 +212,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-010")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void Reutilizacion_ParametrosPersonalizadosPorPantalla_RespetaConfiguracionPropia()
         {
             // Una pantalla crítica (ej. canje de QR o PIN) puede definir 2 intentos y 5 min de penalización
@@ -192,6 +232,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-011")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void RegistrarFallo_ConcurrenciaMultihilo_MantieneIntegridadDelContador()
         {
             var limiter = new RateLimiter(maxIntentosPorDefecto: 10, relojUtc: () => _relojSimulado);
@@ -210,6 +254,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-SEC-012")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Alta")]
         public void Verificar_EstadoBloqueo_CalculaSegundosRestantesPrecisosParaUI()
         {
             var bloqueo = TimeSpan.FromMinutes(10);

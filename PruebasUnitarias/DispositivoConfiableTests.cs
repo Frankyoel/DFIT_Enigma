@@ -18,6 +18,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-DEV-001")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void DispositivoConfiable_Instanciacion_PoseeVigenciaDe60Dias()
         {
             var antes = DateTime.UtcNow;
@@ -31,6 +35,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-DEV-002")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void DispositivoConfiable_ValidacionHash_HashCoincidenteRetornaTrue()
         {
             var rawSecret = "f5d8e7b9c1a23456789abcdef0123456";
@@ -47,6 +55,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-DEV-003")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void DispositivoConfiable_ValidacionHash_HashModificadoRetornaFalse()
         {
             var rawSecret = "f5d8e7b9c1a23456789abcdef0123456";
@@ -64,6 +76,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-DEV-004")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void DispositivoConfiable_Expiracion_DispositivoVencidoEsDetectado()
         {
             var dispositivo = new DispositivoConfiable
@@ -80,6 +96,10 @@ namespace PruebasUnitarias
 
         [TestMethod]
         [TestProperty("Caso", "CP-DEV-005")]
+
+        [TestProperty("HU", "HU-01")]
+
+        [TestProperty("Prioridad", "Media")]
         public void DispositivoConfiable_Revocacion_DispositivoRevocadoEsDetectado()
         {
             var dispositivo = new DispositivoConfiable

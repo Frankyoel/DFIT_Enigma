@@ -47,6 +47,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-001")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_AsignarRutina_PermiteAccesoAEntrenadorYAdmin()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.AsignarRutina));
@@ -60,6 +64,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-002")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_AsignarRutina_DeniegaAccesoAUsuarioNormal()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.AsignarRutina));
@@ -72,6 +80,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-003")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void RutinaUsuario_CreacionPorDefecto_EstadoEsActiva()
     {
         var mapping = new RutinaUsuario
@@ -90,6 +102,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-004")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_GuardarEvaluacion_PermiteAccesoAEntrenadorYAdmin()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.GuardarEvaluacion));
@@ -102,6 +118,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-005")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_GuardarEvaluacion_DeniegaAccesoAUsuarioNormal()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.GuardarEvaluacion));
@@ -114,6 +134,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-006")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void EvaluacionFisica_CalcularImc_CalculaValorMatematicoCorrecto()
     {
         var eval = new EvaluacionFisica
@@ -133,6 +157,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-007")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_ClaseRoster_PermiteAccesoAEntrenadorYAdmin()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.ClaseRoster));
@@ -145,6 +173,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-008")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_RegistrarAsistenciaClase_PermiteAccesoAEntrenadorYAdmin()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.RegistrarAsistenciaClase));
@@ -157,6 +189,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-009")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void Asistencia_HorarioIdYNombreClase_AdmitenAsignacionCorrecta()
     {
         var asistencia = new Asistencia
@@ -176,6 +212,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-010")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_GuardarNotaInterna_PermiteAccesoAEntrenadorYAdmin()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.GuardarNotaInterna));
@@ -188,6 +228,10 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-011")]
+
+    [TestProperty("HU", "HU-04")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void HomeController_GuardarNotaInterna_DeniegaAccesoAUsuarioNormal()
     {
         var roles = ObtenerRolesPermitidos(typeof(HomeController), nameof(HomeController.GuardarNotaInterna));
@@ -200,6 +244,8 @@ public class EntrenadorFuncionesAvanzadasTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ENT-ADV-012")]
+    [TestProperty("HU", "HU-04")]
+    [TestProperty("Prioridad", "Alta")]
     public void PermisosHelper_UsuarioNormal_EsAdminOEntrenadorRetornaFalse()
     {
         var claims = new[]

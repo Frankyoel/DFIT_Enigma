@@ -11,6 +11,10 @@ public class MembresiaAccesoTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ACC-001")]
+
+    [TestProperty("HU", "HU-02")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void ValidarAcceso_ConMembresiaVigenteYActiva_DebePermitirAcceso()
     {
         var fin = new DateTime(2026, 10, 19, 12, 0, 0, DateTimeKind.Utc);
@@ -22,6 +26,10 @@ public class MembresiaAccesoTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ACC-002")]
+
+    [TestProperty("HU", "HU-02")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void ValidarAcceso_ConMembresiaVencida_DebeDenegarAcceso()
     {
         var fin = new DateTime(2026, 10, 17, 12, 0, 0, DateTimeKind.Utc);
@@ -33,6 +41,10 @@ public class MembresiaAccesoTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ACC-003")]
+
+    [TestProperty("HU", "HU-02")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void ValidarAcceso_ConMembresiaInactiva_DebeDenegarAcceso()
     {
         var fin = new DateTime(2026, 10, 19, 12, 0, 0, DateTimeKind.Utc);
@@ -44,6 +56,10 @@ public class MembresiaAccesoTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ACC-004")]
+
+    [TestProperty("HU", "HU-02")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void ValidarAcceso_EnInstanteExactoDeVencimiento_DebeDenegarAcceso()
     {
         var fin = Ahora;
@@ -55,6 +71,10 @@ public class MembresiaAccesoTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ACC-005")]
+
+    [TestProperty("HU", "HU-02")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void ValidarAcceso_UnTickAntesDeVencer_DebePermitirAcceso()
     {
         var fin = Ahora.AddTicks(1);
@@ -66,6 +86,10 @@ public class MembresiaAccesoTests : PruebaDocumentada
 
     [TestMethod]
     [TestProperty("Caso", "CP-ACC-006")]
+
+    [TestProperty("HU", "HU-02")]
+
+    [TestProperty("Prioridad", "Alta")]
     public void ValidarAcceso_UnTickDespuesDeVencer_DebeDenegarAcceso()
     {
         var fin = Ahora.AddTicks(-1);
