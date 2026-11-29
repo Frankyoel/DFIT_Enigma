@@ -12,11 +12,31 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 
 using Dfit.Utils;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Cargar variables de entorno desde archivo .env (si existe)
 EnvLoader.Load(builder.Environment.ContentRootPath);
+
+// =========================================================================
+// HARDENING DEL SERVIDOR KESTREL (Mitigación DoS / Slowloris - Semana 08)
+// =========================================================================
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    // 1. Mitigación contra Slowloris: Timeout estricto para recepción de cabeceras HTTP.
+    // Si un cliente retiene un socket enviando cabeceras lentamente (> 15s), Kestrel lo desconecta.
+    serverOptions.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
+
+    // 2. Mitigación contra Slow HTTP POST / Body: Tasa mínima requerida de transferencia.
+    serverOptions.Limits.MinRequestBodyDataRate = new MinDataRate(bytesPerSecond: 100, gracePeriod: TimeSpan.FromSeconds(10));
+
+    // 3. Timeout de Keep-Alive: Libera conexiones inactivas tras 60 segundos de silencio.
+    serverOptions.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(1);
+
+    // 4. Límite máximo de conexiones concurrentes para proteger el pool de sockets.
+    serverOptions.Limits.MaxConcurrentConnections = 1000;
+});
 
 // Soporte para Render y plataformas Cloud que asignan la variable PORT
 var port = Environment.GetEnvironmentVariable("PORT");
