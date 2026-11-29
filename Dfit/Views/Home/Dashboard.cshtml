@@ -26,7 +26,6 @@
         <table class="formal-table">
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Nombre Completo</th>
                     <th>Correo</th>
                     <th>Rol</th>
@@ -40,7 +39,6 @@
                 @foreach (var user in Model)
                 {
                     <tr>
-                        <td class="text-muted">#@user.Id</td>
                         <td style="font-weight: 500;">@user.Nombres @user.Apellidos</td>
                         <td>@user.Correo</td>
                         <td>@user.Rol</td>
@@ -104,7 +102,7 @@
                 @if (!Model.Any())
                 {
                     <tr>
-                        <td colspan="8" class="text-center text-muted" style="padding: 3rem 1rem;">
+                        <td colspan="7" class="text-center text-muted" style="padding: 3rem 1rem;">
                             No hay usuarios registrados todavía.
                         </td>
                     </tr>
