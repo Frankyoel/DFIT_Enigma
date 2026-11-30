@@ -8,22 +8,23 @@
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| **Lenguaje** | C# | .NET 10.0 |
-| **Framework Web** | ASP.NET Core MVC | 10.0 |
+| **Lenguaje** | C# | .NET 9.0 (`net9.0`, `RollForward: LatestMajor`) |
+| **Framework Web** | ASP.NET Core MVC | 9.0 |
 | **Base de Datos** | Google Cloud Firestore | SDK 4.3.0 |
 | **SDK Firebase** | FirebaseAdmin | 3.5.0 |
 | **ORM (legado)** | Entity Framework Core SqlServer | 8.0.0 (paquete presente pero NO usado activamente — migrado a Firestore) |
 | **Frontend** | Razor Views (.cshtml) + Bootstrap 5 + jQuery + Sincronización multi-pestaña (`BroadcastChannel`) + Atajos dinámicos | — |
-| **Estilos** | CSS propio (`site.css`) + `dfit-login.css` (autenticación y accesibilidad) + Bootstrap 5 | — |
+| **Estilos** | CSS propio (`site.css` con menú drawer responsivo) + `dfit-login.css` (autenticación y accesibilidad) + Bootstrap 5 | — |
 | **Contenedorización** | Docker (imagen `dotnet/aspnet:10.0`) | — |
-| **Autenticación** | ASP.NET Core Cookie Authentication (`DFIT_AUTH_SESSION`) + Claims + Sincronización multi-pestaña | — |
+| **Autenticación** | ASP.NET Core Cookie Authentication (`DFIT_AUTH_SESSION`) + Claims + Dispositivos Confiables (`TrustedDeviceService`) + Sincronización multi-pestaña | — |
 | **Criptografía / Contraseñas** | `Microsoft.AspNetCore.Identity.PasswordHasher<T>` (PBKDF2 con HMAC-SHA256/512, sal aleatoria de 128 bits, 100k+ iteraciones) + Migración transparente de contraseñas legadas | OWASP A02:2021 |
-| **Seguridad Web (OWASP ZAP)** | Rate Limiting (antifuerza bruta / credential stuffing), IP Pública Filtering (`IpHelper`), CSP, X-Frame-Options (Clickjacking), X-Content-Type-Options | OWASP Top 10 |
-| **Autenticación QR** | Sistema propio con tokens GUID + expiración 1 min | — |
-| **Pruebas Unitarias** | MSTest v4 (SDK `MSTest.Sdk/4.0.2`) — 68 tests (100% aprobados) | 4.0.2 |
+| **Seguridad Web (OWASP ZAP)** | Rate Limiting (códigos HTTP `401`/`423`), CAPTCHA adaptativo (Cloudflare Turnstile), `IpHelper`, CSP, `X-Frame-Options`, `X-Content-Type-Options` | OWASP Top 10 |
+| **Manejo de Errores HTTP** | `ErrorController` + vistas personalizadas (`401`, `403`, `404`, `423`, `500`) | — |
+| **Autenticación QR** | Sistema propio con tokens GUID (`QRTokenManager`, expiración 1 min + 30s de gracia) | — |
+| **Pruebas Unitarias** | MSTest v4 (SDK `MSTest.Sdk/4.0.2`) — **100 tests** (100% aprobados) en 13 suites | 4.0.2 |
 
 > [!NOTE]
-> Tanto el `.csproj` como el `Dockerfile` apuntan a `.NET 10.0` (`net10.0`), asegurando compatibilidad completa en compilación y tiempo de ejecución.
+> El `.csproj` apunta a `.NET 9.0` (`net9.0`) con `RollForward: LatestMajor`, lo que permite compilar y ejecutar tanto en .NET 9 como en .NET 10.
 
 > [!NOTE]
 > EF Core SqlServer aparece en el `.csproj` como dependencia residual de una migración anterior a Firestore. No se usa en el código activo — la línea `AddDbContext` está comentada en `Program.cs`.
@@ -36,27 +37,31 @@
 Dfit/                               ← Raíz de la solución
 ├── Dfit.sln                        ← Solución con 2 proyectos (App + Tests)
 ├── .env.example                    ← Plantilla de variables de entorno
-├── .gitignore                      ← Filtra temporales, keys y el directorio móvil
+├── .gitignore                      ← Filtra temporales, keys y artefactos de compilación
 │
 ├── Dfit/                           ← Proyecto principal (Web App ASP.NET Core)
 │   ├── Controllers/
-│   │   ├── AuthController.cs       ← Controlador de autenticación (Login, Registro, Rate Limiter, Hasheo)
-│   │   └── HomeController.cs       ← Controlador de negocio y recepción (RBAC: Admin, Recepcionista, Usuario)
+│   │   ├── AuthController.cs       ← Controlador de autenticación (Login, Registro, Rate Limiter, Turnstile, Dispositivos Confiables)
+│   │   ├── ErrorController.cs      ← 🆕 Controlador centralizado de errores HTTP (401, 403, 404, 423, 500)
+│   │   └── HomeController.cs       ← Controlador de negocio (RBAC: Admin, Recepcionista, Entrenador, Usuario)
 │   │
 │   ├── Models/
 │   │   ├── Asistencia.cs
+│   │   ├── DispositivoConfiable.cs ← 🆕 Registro de dispositivos confiables para omitir CAPTCHA
 │   │   ├── EditUserViewModel.cs
 │   │   ├── ErrorViewModel.cs
+│   │   ├── EvaluacionFisica.cs     ← 🆕 Métricas físicas y seguimiento de socios (Entrenador)
 │   │   ├── Horario.cs
 │   │   ├── LoginViewModel.cs
 │   │   ├── Membresia.cs
 │   │   ├── MembresiaUsuario.cs
 │   │   ├── Pago.cs
 │   │   ├── ProfileViewModel.cs
-│   │   ├── RecepcionViewModel.cs   ← 🆕 Modelo de soporte para la consola de recepción
+│   │   ├── RecepcionViewModel.cs   ← Modelo de soporte para la consola de recepción
 │   │   ├── RegisterViewModel.cs
 │   │   ├── ReglasMembresia.cs      ← Reglas de vigencia y acceso (funciones puras, testables)
 │   │   ├── Rutina.cs
+│   │   ├── RutinaUsuario.cs        ← 🆕 Asignación de rutinas personalizadas a socios (Entrenador)
 │   │   ├── Usuario.cs
 │   │   └── Patterns/
 │   │       ├── Builder/
@@ -66,31 +71,36 @@ Dfit/                               ← Raíz de la solución
 │   │       ├── Proxy/
 │   │       │   └── GymAccessProxy.cs
 │   │       ├── Singleton/
-│   │       │   └── QRTokenManager.cs
+│   │       │   └── QRTokenManager.cs ← Token QR con expiración 60s + 30s de gracia
 │   │       └── Strategy/
 │   │           └── PaymentStrategy.cs
 │   │
-│   ├── Services/                    ← 🆕 Servicios del núcleo de seguridad y control
-│   │   ├── IPasswordHasherService.cs ← Interfaz de hasheo PBKDF2 y verificación
-│   │   ├── PasswordHasherService.cs  ← Implementación segura + migración transparente de texto plano
-│   │   ├── IRateLimiter.cs           ← Abstracción para limitación de tasa e intentos
-│   │   └── RateLimiter.cs            ← Implementación de bloqueo por cuenta e IP (OWASP)
+│   ├── Services/                    ← Servicios del núcleo de seguridad y control
+│   │   ├── ICaptchaValidatorService.cs       ← 🆕 Abstracción de validación anti-bot
+│   │   ├── TurnstileCaptchaValidatorService.cs ← 🆕 Integración con Cloudflare Turnstile
+│   │   ├── ITrustedDeviceService.cs          ← 🆕 Abstracción de dispositivos confiables
+│   │   ├── TrustedDeviceService.cs           ← 🆕 Persistencia y revocación de dispositivos confiables
+│   │   ├── IPasswordHasherService.cs         ← Interfaz de hasheo PBKDF2 y verificación
+│   │   ├── PasswordHasherService.cs          ← Implementación segura + migración transparente de texto plano
+│   │   ├── IRateLimiter.cs                   ← Abstracción para limitación de tasa e intentos
+│   │   └── RateLimiter.cs                    ← Implementación de bloqueo por cuenta e IP (OWASP)
 │   │
 │   ├── Utils/                       ← Utilidades transversales
 │   │   ├── EnvLoader.cs             ← Carga de variables .env (no sobrescribe las del sistema)
 │   │   ├── FirebaseConfig.cs        ← Configuración Firebase con complejidad condicional <= 2
-│   │   ├── IpHelper.cs              ← 🆕 Detección de IP cliente y discriminación pública vs privada
-│   │   └── PermisosHelper.cs        ← Extensiones de ClaimsPrincipal para roles y permisos
+│   │   ├── IpHelper.cs              ← Detección de IP cliente y discriminación pública vs privada
+│   │   └── PermisosHelper.cs        ← Extensiones de ClaimsPrincipal para roles (Admin, Recepcionista, Entrenador)
 │   │
 │   ├── Views/
 │   │   ├── Auth/                    ← Vistas de autenticación
-│   │   │   ├── Login.cshtml         ← Login moderno con drawer de soporte, rate limit y remember email
+│   │   │   ├── Login.cshtml         ← Login moderno con Turnstile CAPTCHA, drawer de soporte y remember email
 │   │   │   ├── Register.cshtml      ← Registro con validaciones en tiempo real (OWASP)
 │   │   │   └── AccessDenied.cshtml  ← Página 403 de acceso denegado
-│   │   ├── Home/                    ← 24 vistas Razor de negocio
+│   │   ├── Home/                    ← 25 vistas Razor de negocio
 │   │   │   ├── Dashboard.cshtml
-│   │   │   ├── Recepcion.cshtml     ← 🆕 Consola operativa del recepcionista (monitoreo y cobro ágil)
-│   │   │   ├── Profile.cshtml
+│   │   │   ├── Recepcion.cshtml     ← Consola operativa del recepcionista (monitoreo y cobro ágil)
+│   │   │   ├── ClaseRoster.cshtml   ← 🆕 Lista de inscritos y asistencia de clases (Entrenador)
+│   │   │   ├── Profile.cshtml       ← Perfil, cambio de clave, rutinas asignadas y evaluaciones físicas
 │   │   │   ├── CreateUser.cshtml / EditUser.cshtml
 │   │   │   ├── Membresias.cshtml / CreateMembresia.cshtml / EditMembresia.cshtml
 │   │   │   ├── AssignMembresia.cshtml / MiMembresia.cshtml
@@ -99,15 +109,16 @@ Dfit/                               ← Raíz de la solución
 │   │   │   ├── Rutinas.cshtml / CreateRutina.cshtml / EditRutina.cshtml
 │   │   │   └── Horarios.cshtml / CreateHorario.cshtml / EditHorario.cshtml
 │   │   └── Shared/
-│   │       ├── _Layout.cshtml       ← Menú reactivo por rol, data-usuario-id y logout sync
+│   │       ├── _Layout.cshtml       ← Menú drawer responsivo por rol, data-usuario-id y logout sync
 │   │       ├── _Layout.cshtml.css
 │   │       ├── _AssistanceDrawer.cshtml ← Drawer lateral con atajo dinámico de teclado (accesibilidad)
 │   │       ├── _ValidationScriptsPartial.cshtml
+│   │       ├── 401.cshtml / 403.cshtml / 404.cshtml / 423.cshtml / 500.cshtml ← 🆕 Páginas de error HTTP
 │   │       └── Error.cshtml
 │   │
 │   ├── wwwroot/
 │   │   ├── css/
-│   │   │   ├── site.css             ← Estilos globales de la plataforma
+│   │   │   ├── site.css             ← Estilos globales y menú responsivo móvil/tablet
 │   │   │   └── dfit-login.css       ← Estilos para login, registro y drawer
 │   │   ├── images/logo.png
 │   │   ├── js/
@@ -115,35 +126,35 @@ Dfit/                               ← Raíz de la solución
 │   │   │   └── dfit-sincronizacion-sesion.js ← Sincronización multi-pestaña (BroadcastChannel)
 │   │   └── lib/                     ← Bootstrap 5 + jQuery
 │   │
-│   ├── Program.cs                   ← Pipeline, DI (PasswordHasher, RateLimiter), Headers OWASP (CSP, Clickjacking)
+│   ├── Program.cs                   ← Pipeline, DI, StatusCodePagesWithReExecute, Headers OWASP
 │   ├── Dfit.csproj
 │   ├── appsettings.json
-│   ├── firebase-key.json            ← Credenciales Firebase (soporta variables en Render)
 │   └── Dockerfile
 │
-├── PruebasUnitarias/                ← Proyecto de pruebas unitarias (MSTest v4 - 68 tests)
+├── PruebasUnitarias/                ← Proyecto de pruebas unitarias (MSTest v4 - 100 tests)
 │   ├── PruebasUnitarias.csproj      ← MSTest SDK 4.0.2, referencia a Dfit.csproj
 │   ├── MSTestSettings.cs            ← Configuración: ejecución paralela a nivel método
 │   ├── PruebaDocumentada.cs         ← Clase base con helper Comprobar<T> (logging TRX)
-│   ├── PasswordHasherTests.cs       ← 🆕 8 tests: hashing PBKDF2, sal aleatoria y migración transparente
-│   ├── RateLimiterTests.cs          ← 🆕 13 tests: bloqueo temporal por cuenta e IP (antifuerza bruta)
-│   ├── IpHelperTests.cs             ← 🆕 11 tests: discriminación de IPs públicas vs loopback/privadas
-│   ├── RegistroValidacionTests.cs   ← 🆕 5 tests: entropía y reglas OWASP en registro de contraseñas
-│   ├── Test1.cs                     ← 7 tests: PaymentContext (Strategy y umbrales)
-│   ├── CalculoVigenciaTests.cs      ← 6 tests: cálculo de fechas de vigencia
+│   ├── AuthTrimAndStatusTests.cs    ← 🆕 3 tests: normalización de correo y códigos HTTP
+│   ├── DispositivoConfiableTests.cs ← 🆕 5 tests: confianza de dispositivo y revocación
+│   ├── EntrenadorFuncionesAvanzadasTests.cs ← 🆕 12 tests: evaluaciones físicas y rutinas de entrenador
+│   ├── ErrorControllerTests.cs      ← 🆕 6 tests: códigos HTTP 401, 403, 404, 423, 500
+│   ├── RolEntrenadorPermisosTests.cs ← 🆕 10 tests: permisos del rol Entrenador
+│   ├── TurnstileCaptchaValidatorTests.cs ← 🆕 6 tests: validación de tokens Cloudflare Turnstile
+│   ├── PasswordHasherTests.cs       ← 8 tests: hashing PBKDF2, sal aleatoria y migración transparente
+│   ├── RateLimiterTests.cs          ← 12 tests: bloqueo temporal por cuenta e IP (antifuerza bruta)
+│   ├── RegistroValidacionTests.cs   ← 5 tests: entropía y reglas OWASP en registro de contraseñas
+│   ├── PaymentContextTests.cs       ← 7 tests: PaymentContext (Strategy y umbrales)
+│   ├── CalculoVigenciaTests.cs      ← 9 tests: cálculo de fechas de vigencia y periodos
 │   ├── MembresiaAccesoTests.cs      ← 6 tests: reglas de acceso por membresía
-│   ├── EnvLoaderTests.cs            ← 5 tests: carga de archivos .env ([DoNotParallelize])
-│   └── PermisosHelperTests.cs       ← 7 tests: validación de roles, propiedad y claims
+│   └── PermisosHelperTests.cs       ← 11 tests: validación de roles, propiedad y claims
 │
-├── docs/pruebas-unitarias/          ← Documentación formal de pruebas y evidencias
-│   ├── IEEE829-CASOS.md             ← Especificación de casos de prueba según norma IEEE 829
-│   ├── GUIA_DEMOSTRACION.md         ← Guía paso a paso para demostración de pruebas
-│   ├── README.md                    ← Informe de ejecución y resultados
-│   ├── Ejecutar-Evidencia.ps1       ← Script PowerShell para generar evidencias TRX
-│   └── evidencias/                  ← Reportes TRX de ciclo TDD (baseline, red, green, refactor)
-│
-└── Dfit_App_Movile/                 ← 📱 Aplicación móvil complementaria (Flutter - en .gitignore)
-    └── dfit_gym_app/                ← Proyecto Flutter (mantenido independientemente)
+└── docs/pruebas-unitarias/          ← Documentación formal de pruebas y evidencias
+    ├── IEEE829-CASOS.md             ← Especificación de casos de prueba según norma IEEE 829
+    ├── GUIA_DEMOSTRACION.md         ← Guía paso a paso para demostración de pruebas
+    ├── README.md                    ← Informe de ejecución y resultados
+    ├── Ejecutar-Evidencia.ps1       ← Script PowerShell para generar evidencias TRX
+    └── evidencias/                  ← Reportes TRX de ciclo TDD (baseline, red, green, refactor)
 ```
 
 > [!CAUTION]
@@ -312,9 +323,9 @@ Ruta por defecto: `{controller=Auth}/{action=Login}/{id?}`
 |---|---|---|---|
 | GET | `/Home/Asistencia` | 🟡 Admin o Recepcionista | Panel de asistencia del día actual |
 | POST | `/Home/RegistrarAsistencia` | 🟡 Admin o Recepcionista | Registrar entrada manual (verifica membresía activa y vigente) |
-| GET | `/Home/PantallaQR` | 🔴 Admin | Pantalla con código QR en tiempo real |
-| GET | `/Home/GenerarTokenQR` | 🔴 Admin | API JSON que devuelve el token QR actual |
-| GET | `/Home/CheckIn?token={token}` | 🔒 Autenticado | Validar QR y registrar asistencia (usa Proxy + Singleton) |
+| GET | `/Home/PantallaQR` | 🟡 Admin o Recepcionista | Pantalla con código QR en tiempo real |
+| GET | `/Home/GenerarTokenQR` | 🟡 Admin o Recepcionista | API JSON que devuelve el token QR actual |
+| GET | `/Home/CheckIn?token={token}` | 🔒 Autenticado | Validar QR y registrar asistencia (usa Proxy + Singleton con 30s de gracia) |
 
 ### 4.6 Rutinas y Horarios
 
@@ -692,118 +703,32 @@ public static class ReglasMembresia
 | **Paralelismo** | Habilitado a nivel de método (`ExecutionScope.MethodLevel`) |
 | **Clase base** | `PruebaDocumentada` — helper `Comprobar<T>()` que loguea esperado/obtenido en el informe TRX |
 
-### 8.2 Inventario de Pruebas (68 tests)
+### 8.2 Inventario de Pruebas (100 tests)
 
 ```mermaid
-pie title Distribución de Pruebas por Categoría (Total: 68)
-    "Seguridad y Hasheo (PBKDF2)" : 8
-    "Protección Fuerza Bruta (RateLimiter)" : 13
-    "Filtro de IPs (IpHelper)" : 11
-    "Validación Registro (OWASP)" : 5
-    "Pagos (Strategy)" : 7
-    "Vigencia (fechas)" : 6
-    "Acceso (membresía)" : 6
-    "Configuración (EnvLoader)" : 5
-    "Permisos (Roles/Claims)" : 7
+pie title Distribución de Pruebas por Categoría (Total: 100)
+    "Seguridad, Hash y Anti-Bot" : 42
+    "Rol Entrenador y Evaluaciones" : 22
+    "Pagos y Vigencia" : 16
+    "Permisos y Acceso" : 17
+    "Errores HTTP" : 6
 ```
 
-#### PasswordHasherTests (8 tests) — Categoría: `SeguridadHasheo` 🆕
-
-| ID | Caso de prueba | Qué valida |
+| Suite de Pruebas | Cantidad | Qué cubre |
 |---|---|---|
-| CP-HASH-001 | `HashPassword` genera hash diferente a texto plano | Salida no reversible y longitud > 40 caracteres |
-| CP-HASH-002 | `HashPassword` genera hashes diferentes para la misma clave | Sal aleatoria criptográfica única por hash |
-| CP-HASH-003 | `VerifyPassword` con hash correcto | ✅ Retorna true ante credenciales válidas |
-| CP-HASH-004 | `VerifyPassword` con clave incorrecta | ❌ Retorna false y rechaza autenticación |
-| CP-HASH-005 | `VerifyPassword` con clave en texto plano legado | ✅ Soporta migración transparente de cuentas antiguas |
-| CP-HASH-006 | `VerifyPassword` con clave legada incorrecta | ❌ Rechaza texto plano no coincidente |
-| CP-HASH-007 | `IsHashed` con hash PBKDF2 válido | Reconoce formato y prefijo de versión |
-| CP-HASH-008 | `IsHashed` con texto plano o vacío | Detecta cuándo una clave requiere migración |
-
-#### RateLimiterTests (13 tests) — Categoría: `Seguridad` 🆕
-
-| ID | Caso de prueba | Qué valida |
-|---|---|---|
-| CP-RL-001..003 | Verificación de estado inicial y umbral de intentos | Permite accesos legítimos y contabiliza fallos |
-| CP-RL-004..006 | Bloqueo temporal por cuenta (email) | Bloquea tras N intentos fallidos consecutivos |
-| CP-RL-007..009 | Restablecimiento por éxito (`RegistrarExito`) | Limpia contador tras inicio de sesión exitoso |
-| CP-RL-010..013 | Bloqueo por IP y protección contra Password Spraying | Aísla ataques dirigidos a múltiples cuentas desde una misma IP |
-
-#### IpHelperTests (11 tests) — Categoría: `Seguridad` 🆕
-
-| ID | Caso de prueba | Qué valida |
-|---|---|---|
-| CP-IP-001..005 | Detección de cabeceras `X-Forwarded-For` y `X-Real-IP` | Extracción correcta detrás de proxies y balanceadores |
-| CP-IP-006..011 | Discriminación de IP pública vs privada/loopback | Evita bloqueos globales colaterales en entornos Cloud (Render) |
-
-#### RegistroValidacionTests (5 tests) — Categoría: `RegistroSeguridad` 🆕
-
-| ID | Caso de prueba | Qué valida |
-|---|---|---|
-| CP-SEC-001 | Rechazo de secuencias numéricas triviales (123456789) | Cumplimiento estándar OWASP |
-| CP-SEC-002 | Rechazo de claves sin mayúsculas, números o símbolos | Entropía mínima obligatoria |
-| CP-SEC-003 | Rechazo de clave que contenga el DNI del usuario | Prohibición de identificadores en credencial |
-| CP-SEC-004 | Clave robusta con alta entropía | ✅ Validación exitosa sin errores |
-| CP-SEC-005 | `UsuarioBuilder` con asignación completa | Construcción correcta de identidad de usuario |
-
-#### PaymentContextTests (7 tests) — Categoría: `Pagos`
-
-| ID | Caso de prueba | Qué valida |
-|---|---|---|
-| CP-PAG-001 | Pago con tarjeta 200 → 210 | Aplica +5% de recargo |
-| CP-PAG-002 | Pago en efectivo 100 → 100 | Sin recargo |
-| CP-PAG-003 | Sin estrategia definida → 200 | Fallback a efectivo |
-| CP-PAG-004 | `ExecutePaymentForAmount` < 100 | Auto-selecciona efectivo |
-| CP-PAG-005 | `ExecutePaymentForAmount` = 100 | Borde: efectivo |
-| CP-PAG-006 | `ExecutePaymentForAmount` > 100 | Auto-selecciona tarjeta |
-| CP-PAG-007 | Pagos consecutivos reevalúan | Estrategia cambia dinámicamente |
-
-#### CalculoVigenciaTests (6 tests) — Categoría: `Vigencia`
-
-| ID | Caso de prueba | Qué valida |
-|---|---|---|
-| CP-VIG-001 | Membresía mensual (30 días) | Suma exactamente 30 días |
-| CP-VIG-002 | Membresía anual (365 días) | 1 ene 2026 → 1 ene 2027 |
-| CP-VIG-003 | Membresía trimestral (90 días) | Suma correcta |
-| CP-VIG-004 | Inicio fin de mes (31 ene) | No usa mes calendario, sino días |
-| CP-VIG-005 | Año bisiesto (28 feb 2028 + 1) | Incluye 29 de febrero |
-| CP-VIG-006 | Cambio de año (31 dic + 1) | Conserva hora original |
-
-#### MembresiaAccesoTests (6 tests) — Categoría: `Acceso`
-
-| ID | Caso de prueba | Qué valida |
-|---|---|---|
-| CP-ACC-001 | Activa + vigente | ✅ Permite acceso |
-| CP-ACC-002 | Activa + vencida | ❌ Deniega |
-| CP-ACC-003 | Inactiva + vigente | ❌ Deniega |
-| CP-ACC-004 | Instante exacto de vencimiento | ❌ Deniega (frontera exclusiva) |
-| CP-ACC-005 | Un tick antes de vencer | ✅ Permite |
-| CP-ACC-006 | Un tick después de vencer | ❌ Deniega |
-
-#### EnvLoaderTests (5 tests) — Categoría: `Configuracion`
-
-| ID | Caso de prueba | Qué valida |
-|---|---|---|
-| CP-ENV-001 | Variables simples y con comillas | Parseo correcto |
-| CP-ENV-002 | Variable ya existe en sistema | No sobrescribe |
-| CP-ENV-003 | Valor multilínea | Conserva saltos de línea |
-| CP-ENV-004 | Archivo inexistente | No crea archivo, no altera variables |
-| CP-ENV-005 | Líneas inválidas / `=` dentro del valor | Ignora mal formato, conserva `=` en valores |
-
-#### PermisosHelperTests (7 tests) — Categoría: `Permisos`
-
-| Caso de prueba | Qué valida |
-|---|---|
-| Admin con rol → `EsAdmin()` = true | Reconoce rol Admin |
-| Usuario sin rol Admin → false | Rechaza roles no-admin |
-| Admin accediendo a recurso ajeno → true | Admin tiene acceso universal |
-| Socio accediendo a su propio recurso → true | Propietario puede ver lo suyo |
-| Socio accediendo a recurso ajeno → false | Bloquea acceso cruzado |
-| `ClaimsPrincipal null` → false | Manejo seguro de nulos |
-| `ObtenerUsuarioId()` con claim → retorna ID | Extrae claim `NameIdentifier` correctamente |
-
-> [!NOTE]
-> Los tests de `EnvLoaderTests` están marcados con `[DoNotParallelize]` porque manipulan variables de entorno, que son estado global compartido del proceso.
+| `EntrenadorFuncionesAvanzadasTests.cs` | 12 | Evaluaciones físicas y rutinas personalizadas de entrenador |
+| `RateLimiterTests.cs` | 12 | Bloqueo temporal por cuenta e IP pública (fuerza bruta / spraying) |
+| `PermisosHelperTests.cs` | 11 | Validación de roles (`Admin`, `Recepcionista`, `Entrenador`), propiedad y claims |
+| `RolEntrenadorPermisosTests.cs` | 10 | Reglas de autorización específicas para el rol `Entrenador` |
+| `CalculoVigenciaTests.cs` | 9 | Cálculo de fechas de vigencia y períodos |
+| `PasswordHasherTests.cs` | 8 | Hashing PBKDF2, sal aleatoria y migración transparente |
+| `PaymentContextTests.cs` | 7 | Patrón Strategy de pagos y umbrales |
+| `ErrorControllerTests.cs` | 6 | Vistas y códigos HTTP (`401`, `403`, `404`, `423`, `500`) |
+| `MembresiaAccesoTests.cs` | 6 | Reglas puras de acceso por membresía activa/vencida |
+| `TurnstileCaptchaValidatorTests.cs` | 6 | Validación de tokens Cloudflare Turnstile |
+| `DispositivoConfiableTests.cs` | 5 | Gestión y revocación de dispositivos confiables |
+| `RegistroValidacionTests.cs` | 5 | Entropía y reglas OWASP en registro de contraseñas |
+| `AuthTrimAndStatusTests.cs` | 3 | Normalización de correo y códigos de estado en autenticación |
 
 ### 8.3 Ejecución
 
@@ -1063,11 +988,12 @@ docker run -p 8080:8080 dfit
 | 6 | Incompatibilidad `net10.0` vs imagen Docker `aspnet:8.0` | ✅ Resuelto | Dockerfile actualizado a `dotnet/aspnet:10.0` |
 | 7 | Múltiples lecturas secuenciales a Firestore por entidad (sin batch queries ni caché) | 🟡 Medio | Pendiente |
 | 8 | `GymAccessProxy` usa `.Result` en métodos async — riesgo de deadlock | 🟠 Alto | Pendiente |
-| 9 | 🆕 68 pruebas unitarias implementadas cubriendo Criptografía PBKDF2, Rate Limiting, IPs, Registro OWASP, Strategy, Vigencia, Acceso, EnvLoader y PermisosHelper (100% aprobadas) | ✅ Logro | Ejecutables con `dotnet test` (0 errores) |
-| 10 | 🆕 Control de acceso granular con `[Authorize(Roles)]` + `PermisosHelper` en lógica de negocio (Admin, Recepcionista, Usuario) | ✅ Logro | Resuelve el punto #3 original |
+| 9 | 🆕 **100 pruebas unitarias** implementadas cubriendo Criptografía PBKDF2, Turnstile CAPTCHA, Dispositivos Confiables, Entrenador, Rate Limiting, IPs, ErrorController, Strategy, Vigencia, Acceso y PermisosHelper (100% aprobadas) | ✅ Logro | Ejecutables con `dotnet test` (0 errores) |
+| 10 | 🆕 Control de acceso granular con `[Authorize(Roles)]` + `PermisosHelper` en lógica de negocio (`Admin`, `Recepcionista`, `Entrenador`, `Usuario`) | ✅ Logro | Resuelve el punto #3 original |
 | 11 | 🆕 `EnvLoader` + `FirebaseConfig` permiten configuración sin archivo hardcodeado y con baja complejidad ciclomática | ✅ Logro | Compatible con Render y desarrollo local |
 | 12 | 🆕 Sincronización reactiva de sesión multi-pestaña (`dfit-sincronizacion-sesion.js` vía BroadcastChannel) | ✅ Logro | Elimina errores de concurrencia y desincronización entre pestañas |
 | 13 | 🆕 Componente compartido de Asistencia y Accesibilidad (`_AssistanceDrawer.cshtml` + `dfit-login.css`) con atajo de teclado dinámico | ✅ Logro | Soporte WhatsApp, correo, botones de borrado y atajo `Ctrl + /` |
 | 14 | 🆕 Documentación formal de pruebas bajo norma IEEE 829 y scripts de automatización TRX en `docs/pruebas-unitarias/` | ✅ Logro | Trazabilidad completa con ciclo TDD (Baseline, Red, Green, Refactor) |
-| 15 | 🆕 Mitigaciones integrales OWASP ZAP (Cabeceras HTTP CSP, X-Frame-Options, X-Content-Type-Options y Rate Limiting) | ✅ Logro | Protección contra Clickjacking, XSS, MIME Sniffing y ataques de fuerza bruta |
-| 16 | 🆕 Consola Operativa de Recepción (`/Home/Recepcion`) con rol dedicado `Recepcionista` | ✅ Logro | Monitoreo en vivo de vigencias de socios, altas rápidas y cobro ágil |
+| 15 | 🆕 Mitigaciones integrales OWASP ZAP (CSP, X-Frame-Options, X-Content-Type-Options, Rate Limiting con HTTP `423`, Turnstile CAPTCHA adaptativo y Dispositivos Confiables) | ✅ Logro | Protección contra Clickjacking, XSS, MIME Sniffing, bots y fuerza bruta |
+| 16 | 🆕 Consola Operativa de Recepción (`/Home/Recepcion`) con rol `Recepcionista` y QR habilitado para `Admin,Recepcionista` (30s de gracia) | ✅ Logro | Monitoreo en vivo de vigencias, altas rápidas, cobro ágil y Check-In QR |
+| 17 | 🆕 Módulo de Entrenador (`EvaluacionFisica`, `RutinaUsuario`, `ClaseRoster`) y manejo centralizado de errores HTTP (`ErrorController`) | ✅ Logro | Seguimiento físico, asignación de rutinas y páginas `401`/`403`/`404`/`423`/`500` |
