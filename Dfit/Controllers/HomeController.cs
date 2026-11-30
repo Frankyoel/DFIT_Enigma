@@ -1174,16 +1174,40 @@ namespace Dfit.Controllers
             foreach(var doc in snap.Documents) {
                 var p = new Pago {
                     Id = doc.Id,
-                    UsuarioId = doc.GetValue<string>("UsuarioId"),
-                    MembresiaId = doc.GetValue<string>("MembresiaId"),
-                    Monto = Convert.ToDecimal(doc.GetValue<double>("Monto")),
-                    FechaPago = doc.GetValue<DateTime>("FechaPago")
+                    UsuarioId = doc.ContainsField("UsuarioId") ? doc.GetValue<string>("UsuarioId") : "",
+                    MembresiaId = doc.ContainsField("MembresiaId") ? doc.GetValue<string>("MembresiaId") : "",
+                    Monto = doc.ContainsField("Monto") ? Convert.ToDecimal(doc.GetValue<object>("Monto")) : 0m,
+                    FechaPago = doc.ContainsField("FechaPago") ? doc.GetValue<DateTime>("FechaPago") : DateTime.UtcNow,
+                    MetodoPago = doc.ContainsField("MetodoPago") ? doc.GetValue<string>("MetodoPago") : "Efectivo"
                 };
-                var uDoc = await _db.Collection("Usuarios").Document(p.UsuarioId).GetSnapshotAsync();
-                if(uDoc.Exists) p.Usuario = new Usuario { Nombres = uDoc.GetValue<string>("Nombres"), Apellidos = uDoc.GetValue<string>("Apellidos") };
+
+                if (!string.IsNullOrEmpty(p.UsuarioId))
+                {
+                    var uDoc = await _db.Collection("Usuarios").Document(p.UsuarioId).GetSnapshotAsync();
+                    if(uDoc.Exists)
+                    {
+                        p.Usuario = new Usuario
+                        {
+                            Id = uDoc.Id,
+                            Nombres = uDoc.ContainsField("Nombres") ? uDoc.GetValue<string>("Nombres") : "",
+                            Apellidos = uDoc.ContainsField("Apellidos") ? uDoc.GetValue<string>("Apellidos") : ""
+                        };
+                    }
+                }
                 
-                var mDoc = await _db.Collection("Membresias").Document(p.MembresiaId).GetSnapshotAsync();
-                if(mDoc.Exists) p.Membresia = new Membresia { Nombre = mDoc.GetValue<string>("Nombre") };
+                if (!string.IsNullOrEmpty(p.MembresiaId))
+                {
+                    var mDoc = await _db.Collection("Membresias").Document(p.MembresiaId).GetSnapshotAsync();
+                    if(mDoc.Exists)
+                    {
+                        p.Membresia = new Membresia
+                        {
+                            Id = mDoc.Id,
+                            Nombre = mDoc.ContainsField("Nombre") ? mDoc.GetValue<string>("Nombre") : "Plan General"
+                        };
+                    }
+                }
+
                 pagos.Add(p);
             }
 

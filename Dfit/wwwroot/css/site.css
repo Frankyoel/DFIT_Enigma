@@ -421,76 +421,280 @@ table.formal-table tr:hover td {
 .text-center { text-align: center; }
 .text-muted { color: var(--text-muted); }
 
-/* ===== RESPONSIVE DESIGN (Mobile) ===== */
-@media (max-width: 768px) {
+/* Componentes de navegación móvil */
+.sidebar-toggle-btn {
+    background: #18181b;
+    border: 1px solid #27272a;
+    color: #ffffff;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.18s, border-color 0.18s;
+}
+.sidebar-toggle-btn:hover,
+.sidebar-toggle-btn:focus {
+    background: #27272a;
+    border-color: #3f3f46;
+    color: #ffffff;
+    outline: none;
+}
+.sidebar-close-btn {
+    background: transparent;
+    border: none;
+    color: #a1a1aa;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+    border-radius: 4px;
+    transition: color 0.18s;
+}
+.sidebar-close-btn:hover {
+    color: #ffffff;
+}
+.sidebar-backdrop {
+    display: none;
+}
+
+/* ===== RESPONSIVE DESIGN (Mobile & Tablet < 992px) ===== */
+@media (max-width: 991.98px) {
     .app-container {
         flex-direction: column;
+        min-height: 100vh;
     }
-    
+
+    /* Sidebar móvil/tablet convertido en Drawer lateral deslizable */
     .sidebar {
-        width: 100%;
-        padding: 1rem;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--sidebar-border);
-        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        max-width: 85vw;
+        height: 100vh;
+        z-index: 1050;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease-in-out;
+        box-shadow: none;
+        padding: 1.25rem;
+        overflow-y: auto;
+        border-right: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(2px);
+        z-index: 1040;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease-in-out;
+    }
+
+    .sidebar-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .sidebar-header {
-        margin-bottom: 1rem;
-        padding-bottom: 0.5rem;
-        justify-content: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
 
-    .sidebar-header img {
-        max-height: 80px !important;
-    }
-    
     nav {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
+        flex-direction: column;
+        gap: 0.25rem;
         margin-bottom: 1rem;
     }
-    
+
     .nav-link {
-        flex: 1 1 45%;
-        text-align: center;
-        margin-bottom: 0;
-        font-size: 13px;
-        padding: 0.5rem;
+        text-align: left;
+        font-size: 14px;
+        padding: 0.75rem 1rem;
     }
-    
+
+    /* Topbar móvil/tablet limpia con botón de menú siempre visible */
     .topbar {
-        justify-content: center;
-        padding: 1rem;
-        height: auto;
+        height: 56px;
+        padding: 0 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background-color: var(--bg-surface);
+        border-bottom: 1px solid var(--border-color);
     }
-    
+
     .content-body {
-        padding: 1rem;
+        padding: 1rem 0.85rem !important;
     }
-    
+
+    /* ===== CABECERAS DE PÁGINA RESPONSIVAS (DASHBOARD, RECEPCION, ASISTENCIA, ETC.) ===== */
+    .content-body > .d-flex.justify-content-between.align-items-center,
+    .content-body .page-header,
+    .d-flex.justify-content-between.align-items-center.mb-4 {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 1rem !important;
+    }
+
+    /* Títulos a ancho completo sin saltos de palabra forzados */
+    .content-body h2 {
+        font-size: 22px !important;
+        line-height: 1.3 !important;
+        margin-bottom: 4px !important;
+        word-break: normal !important;
+        white-space: normal !important;
+    }
+
+    .content-body p.text-muted {
+        font-size: 13px !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* Contenedores de acciones y buscadores en móvil */
+    .d-flex.gap-3 {
+        flex-direction: column !important;
+        width: 100% !important;
+        gap: 0.75rem !important;
+    }
+
+    /* Formulario de búsqueda en móvil */
+    form.d-flex.gap-2 {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        width: 100% !important;
+        gap: 0.5rem !important;
+    }
+
+    form.d-flex.gap-2 input[type="text"],
+    form.d-flex.gap-2 input.form-control {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        font-size: 14px;
+        height: 42px;
+    }
+
+    form.d-flex.gap-2 button,
+    form.d-flex.gap-2 a {
+        flex: 1 !important;
+        height: 40px;
+        justify-content: center;
+        font-size: 13px;
+    }
+
+    /* Botones principales de cabecera (+ Nuevo Usuario, Mostrar QR, etc.) */
+    .content-body > .d-flex.justify-content-between a.btn-primary,
+    .content-body > .d-flex.justify-content-between button.btn-primary,
+    .d-flex.gap-3 > a.btn-primary,
+    .d-flex.gap-3 > a.btn {
+        width: 100% !important;
+        height: 42px;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    /* En tablets (576px a 991px como iPad Mini a 768px) distribuimos armónicamente buscador y botones */
+    @media (min-width: 576px) {
+        .content-body > .d-flex.justify-content-between.align-items-center,
+        .content-body .page-header,
+        .d-flex.justify-content-between.align-items-center.mb-4 {
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+        }
+
+        .d-flex.gap-3 {
+            flex-direction: row !important;
+            width: auto !important;
+            align-items: center !important;
+        }
+
+        form.d-flex.gap-2 {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            width: auto !important;
+        }
+
+        form.d-flex.gap-2 input[type="text"],
+        form.d-flex.gap-2 input.form-control {
+            width: 220px !important;
+            flex: none !important;
+        }
+
+        form.d-flex.gap-2 button,
+        form.d-flex.gap-2 a {
+            flex: none !important;
+            width: auto !important;
+            padding: 0 1rem !important;
+        }
+
+        .content-body > .d-flex.justify-content-between a.btn-primary,
+        .content-body > .d-flex.justify-content-between button.btn-primary,
+        .d-flex.gap-3 > a.btn-primary,
+        .d-flex.gap-3 > a.btn {
+            width: auto !important;
+            white-space: nowrap !important;
+            padding: 0 1.25rem !important;
+        }
+    }
+
+    /* Grillas que en móvil colapsan a 1 columna */
+    div[style*="grid-template-columns: 1fr 1fr"],
+    div[style*="grid-template-columns: repeat(auto-fill, minmax(300px"],
+    div[style*="grid-template-columns: repeat(auto-fill, minmax(320px"] {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Tarjetas de tabla en móvil/tablet */
     .card {
-        padding: 1rem;
+        padding: 0.85rem !important;
+        margin-bottom: 1rem;
+        border-radius: var(--radius);
     }
-    
-    table.formal-table {
-        display: block;
+
+    /* Tabla con desplazamiento horizontal suave táctil */
+    .table-responsive {
+        width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius);
+    }
+
+    table.formal-table {
+        min-width: 650px;
+        margin-top: 0.5rem;
+    }
+
+    table.formal-table th {
+        padding: 0.6rem 0.75rem;
+        font-size: 11px;
         white-space: nowrap;
     }
-    
-    .d-flex.gap-2 {
-        flex-direction: column;
-        width: 100%;
-    }
-    
-    .d-flex.gap-2 > a, .d-flex.gap-2 > button, .d-flex.gap-2 > form {
-        width: 100%;
-        text-align: center;
-    }
-    .d-flex.gap-2 > form > button {
-        width: 100%;
+
+    table.formal-table td {
+        padding: 0.75rem;
+        font-size: 13px;
     }
 }

@@ -11,13 +11,13 @@
 </div>
 
 <div class="row">
-    <div class="col-md-8 col-lg-6">
+    <div class="col-12">
         @if (Model != null)
         {
             <div class="card" style="padding: 24px; position: relative; overflow: hidden; border-top: 4px solid var(--primary);">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <span class="badge" style="background: var(--primary); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;">Vigente</span>
-                    <span style="font-size: 13px; color: var(--text-muted);">ID: @Model.Id</span>
+                    <span style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Plan Activo</span>
                 </div>
 
                 <h3 style="margin: 20px 0 8px 0; font-size: 22px;">@Model.Membresia?.Nombre</h3>

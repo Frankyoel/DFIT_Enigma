@@ -37,8 +37,8 @@
                 {
                     <tr>
                         <td class="text-muted">@pago.FechaPago.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td style="font-weight: 500;">@pago.Usuario.Nombres @pago.Usuario.Apellidos</td>
-                        <td>@pago.Membresia.Nombre</td>
+                        <td style="font-weight: 500;">@(pago.Usuario != null ? $"{pago.Usuario.Nombres} {pago.Usuario.Apellidos}" : $"Socio #{pago.UsuarioId}")</td>
+                        <td>@(pago.Membresia?.Nombre ?? "Plan General")</td>
                         <td>
                             <span class="badge badge-neutral">@pago.MetodoPago</span>
                         </td>
