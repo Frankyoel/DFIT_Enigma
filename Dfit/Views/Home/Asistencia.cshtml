@@ -60,7 +60,7 @@
                 {
                     <tr>
                         <td class="text-muted" style="font-weight: 500;">@a.FechaHoraEntrada.ToString("hh:mm tt")</td>
-                        <td style="font-weight: 500;">@a.Usuario.Nombres @a.Usuario.Apellidos</td>
+                        <td style="font-weight: 500;">@(a.Usuario != null ? $"{a.Usuario.Nombres} {a.Usuario.Apellidos}" : $"Socio #{a.UsuarioId}")</td>
                         <td>
                             <span class="badge badge-success">Acceso Concedido</span>
                         </td>
