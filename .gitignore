@@ -1,6 +1,7 @@
 *firebase-key.json
 firebase-key/
 firebase-key*
+*google-services.json
 *.json.secret
 [Bb]in/
 [Oo]bj/
@@ -32,7 +33,17 @@ TestResults/
 .DS_Store
 Thumbs.db
 
-## Aplicación móvil (Flutter / Android / iOS / Web / Desktop)
-Dfit_App_Movile/
+## Aplicación móvil (Flutter / Android / iOS / Web / Desktop - ignorar artefactos de compilación)
+Dfit_App_Movile/dfit_gym_app/.dart_tool/
+Dfit_App_Movile/dfit_gym_app/.flutter-plugins*
+Dfit_App_Movile/dfit_gym_app/.idea/
+Dfit_App_Movile/dfit_gym_app/build/
+Dfit_App_Movile/dfit_gym_app/android/.gradle/
+Dfit_App_Movile/dfit_gym_app/android/local.properties
+Dfit_App_Movile/dfit_gym_app/ios/Flutter/ephemeral/
+Dfit_App_Movile/dfit_gym_app/linux/flutter/ephemeral/
+Dfit_App_Movile/dfit_gym_app/macos/Flutter/ephemeral/
+Dfit_App_Movile/dfit_gym_app/windows/flutter/ephemeral/
+Dfit_App_Movile/dfit_gym_app/*.iml
 
 .env.example

@@ -4,30 +4,53 @@ import '../models/rutina.dart';
 import '../models/horario.dart';
 import '../models/pago.dart';
 import '../models/membresia.dart';
+import '../utils/password_verifier.dart';
+
+class LoginResult {
+  final Usuario? user;
+  final String? error;
+
+  const LoginResult({this.user, this.error});
+}
 
 class FirebaseService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // Login: Search in 'Usuarios' collection
-  Future<Usuario?> login(String correo, String password) async {
+  // Login: Busca por correo y verifica el hash PBKDF2 (ASP.NET Core Identity) o texto plano legado
+  Future<LoginResult> login(String correo, String password) async {
     try {
+      final correoNormalizado = correo.trim();
       var snapshot = await _db.collection('Usuarios')
-          .where('Correo', isEqualTo: correo)
-          .where('PasswordHash', isEqualTo: password)
+          .where('Correo', isEqualTo: correoNormalizado)
           .get();
 
-      if (snapshot.docs.isNotEmpty) {
-        var user = Usuario.fromFirestore(snapshot.docs.first);
-        if (user.activo) return user;
+      if (snapshot.docs.isEmpty && correoNormalizado != correoNormalizado.toLowerCase()) {
+        snapshot = await _db.collection('Usuarios')
+            .where('Correo', isEqualTo: correoNormalizado.toLowerCase())
+            .get();
       }
-      return null;
+
+      if (snapshot.docs.isEmpty) {
+        return const LoginResult(error: 'No existe una cuenta registrada con ese correo.');
+      }
+
+      var user = Usuario.fromFirestore(snapshot.docs.first);
+      if (!user.activo) {
+        return const LoginResult(error: 'Tu cuenta está desactivada. Contacta al administrador.');
+      }
+
+      if (!PasswordVerifier.verify(user.passwordHash, password)) {
+        return const LoginResult(error: 'Contraseña incorrecta.');
+      }
+
+      return LoginResult(user: user);
     } catch (e) {
       print('Login error: $e');
-      return null;
+      return LoginResult(error: 'Error al conectar con el servidor: $e');
     }
   }
 
-  // Get User's Active Membership
+  // Get User's Active Membership (verifica Activa == true y FechaFin > ahora)
   Stream<MembresiaUsuario?> getMembresiaActivaStream(String usuarioId) {
     return _db.collection('MembresiasUsuarios')
         .where('UsuarioId', isEqualTo: usuarioId)
@@ -35,7 +58,17 @@ class FirebaseService {
         .snapshots()
         .asyncMap((snapshot) async {
           if (snapshot.docs.isEmpty) return null;
-          var mu = MembresiaUsuario.fromFirestore(snapshot.docs.first);
+
+          final ahora = DateTime.now();
+          final vigentes = snapshot.docs
+              .map((doc) => MembresiaUsuario.fromFirestore(doc))
+              .where((mu) => mu.fechaFin != null && mu.fechaFin!.isAfter(ahora))
+              .toList();
+
+          if (vigentes.isEmpty) return null;
+
+          vigentes.sort((a, b) => b.fechaFin!.compareTo(a.fechaFin!));
+          var mu = vigentes.first;
 
           // Join with Membresia details
           var mDoc = await _db.collection('Membresias').doc(mu.membresiaId).get();
@@ -78,26 +111,33 @@ class FirebaseService {
         });
   }
 
-  // Register Attendance (QR)
-  Future<bool> registrarAsistencia(String usuarioId, String qrToken) async {
+  // Register Attendance (QR) - retorna null si tuvo éxito, o el mensaje de error exacto
+  Future<String?> registrarAsistencia(String usuarioId, String qrToken) async {
     try {
-      // Logic: App original validates active membership before adding attendance
       var muSnapshot = await _db.collection('MembresiasUsuarios')
           .where('UsuarioId', isEqualTo: usuarioId)
           .where('Activa', isEqualTo: true)
           .get();
 
-      if (muSnapshot.docs.isEmpty) return false;
+      final ahora = DateTime.now();
+      final tieneVigente = muSnapshot.docs.any((doc) {
+        final mu = MembresiaUsuario.fromFirestore(doc);
+        return mu.fechaFin != null && mu.fechaFin!.isAfter(ahora);
+      });
+
+      if (!tieneVigente) {
+        return 'No tienes una membresía activa o vigente.';
+      }
 
       await _db.collection('Asistencias').add({
         'UsuarioId': usuarioId,
         'FechaHoraEntrada': FieldValue.serverTimestamp(),
         'TokenUtilizado': qrToken,
       });
-      return true;
+      return null;
     } catch (e) {
       print('Attendance error: $e');
-      return false;
+      return 'Error al registrar asistencia: $e';
     }
   }
 
@@ -107,7 +147,11 @@ class FirebaseService {
         .where('UsuarioId', isEqualTo: usuarioId)
         .snapshots()
         .map((snapshot) => snapshot.docs
-            .map((doc) => (doc.get('FechaHoraEntrada') as Timestamp).toDate())
+            .map((doc) {
+              final data = doc.data();
+              final ts = data['FechaHoraEntrada'];
+              return ts is Timestamp ? ts.toDate() : DateTime.now();
+            })
             .toList());
   }
 }

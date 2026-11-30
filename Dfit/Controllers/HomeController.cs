@@ -1284,10 +1284,10 @@ namespace Dfit.Controllers
             return RedirectToAction("Asistencia");
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Recepcionista")]
         public IActionResult PantallaQR() => View();
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Recepcionista")]
         [HttpGet]
         public IActionResult GenerarTokenQR() => Json(new { token = _qrTokenService.GetCurrentToken() });
 

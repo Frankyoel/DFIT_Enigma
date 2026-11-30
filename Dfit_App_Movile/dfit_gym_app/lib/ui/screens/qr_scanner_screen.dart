@@ -28,12 +28,13 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     final user = context.read<AuthState>().currentUser!;
     final firebase = context.read<FirebaseService>();
 
-    final success = await firebase.registrarAsistencia(user.id, code);
+    final error = await firebase.registrarAsistencia(user.id, code);
+    final success = error == null;
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(success ? "¡Asistencia registrada!" : "Error: Membresía inactiva."),
+          content: Text(success ? "¡Asistencia registrada!" : error),
           backgroundColor: success ? Colors.green : Colors.red,
         ),
       );

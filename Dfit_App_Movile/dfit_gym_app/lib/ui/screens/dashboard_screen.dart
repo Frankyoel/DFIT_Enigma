@@ -19,7 +19,19 @@ class DashboardScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("DFIT Power"),
+        title: Row(
+          children: [
+            Image.asset(
+              'assets/images/logo.png',
+              height: 32,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.fitness_center, size: 24, color: Colors.blue),
+            ),
+            const SizedBox(width: 10),
+            const Text("DFIT Power"),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),

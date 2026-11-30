@@ -33,7 +33,7 @@ class Usuario {
       nombres: data['Nombres'] ?? '',
       apellidos: data['Apellidos'] ?? '',
       celular: data['Celular'] ?? '',
-      dni: data['Dni'] ?? '',
+      dni: data['DNI'] ?? data['Dni'] ?? '',
       rol: data['Rol'] ?? 'Usuario',
     );
   }
