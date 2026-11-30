@@ -22,11 +22,12 @@
     else
     {
         <div class="app-container">
-            <aside class="sidebar">
-                <div class="sidebar-header" style="justify-content: center; padding-bottom: 2rem;">
-                    <a href="/Home/Index" style="display: block; text-align: center;">
-                        <img src="~/images/logo.png" alt="DFIT Power Logo" style="max-width: 100%; height: auto; max-height: 120px; border-radius: 12px;" />
+            <aside class="sidebar" id="appSidebar">
+                <div class="sidebar-header" style="justify-content: space-between; align-items: center; padding-bottom: 1.5rem;">
+                    <a href="/Home/Index" style="display: block; text-align: center; flex: 1;">
+                        <img src="~/images/logo.png" alt="DFIT Power Logo" style="max-width: 100%; height: auto; max-height: 110px; border-radius: 12px;" />
                     </a>
+                    <button type="button" class="sidebar-close-btn d-lg-none" id="sidebarCloseBtn" aria-label="Cerrar menú">✕</button>
                 </div>
                 
                 <nav>
@@ -62,17 +63,24 @@
                     <a asp-controller="Auth" asp-action="Logout" onclick="if (window.DfitSesion) window.DfitSesion.notificarCierre();" class="nav-link text-danger" style="color: var(--danger) !important; font-weight:600;">Cerrar sesión</a>
                 </div>
             </aside>
+            <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
             <main class="main-content">
                 <header class="topbar">
-                    <a href="/Home/Profile/@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" style="display:flex; gap: 1rem; align-items:center; text-decoration:none; color:inherit;">
-                        <span style="font-weight: 500; font-size:14px; color:var(--text-muted);">
-                            @(User.IsInRole("Admin") ? "Admin Panel" : (User.IsInRole("Recepcionista") ? "Panel Recepción" : (User.IsInRole("Entrenador") ? "Panel Entrenador" : (User.Identity?.Name ?? "Portal Socio"))))
-                        </span>
-                        <div class="dfit-avatar">
-                            @(User.IsInRole("Admin") ? "A" : (User.IsInRole("Recepcionista") ? "R" : (User.IsInRole("Entrenador") ? "E" : (User.Identity?.Name?.Length > 0 ? User.Identity.Name.Substring(0, 1).ToUpper() : "S"))))
-                        </div>
-                    </a>
+                    <button type="button" class="sidebar-toggle-btn d-lg-none" id="sidebarToggleBtn" aria-label="Abrir menú de navegación">
+                        <span style="font-size: 18px; line-height: 1;">☰</span>
+                        <span style="font-weight: 600; font-size: 13px;">Menú</span>
+                    </button>
+                    <div style="margin-left: auto;">
+                        <a href="/Home/Profile/@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" style="display:flex; gap: 0.75rem; align-items:center; text-decoration:none; color:inherit;">
+                            <span class="d-none d-sm-inline" style="font-weight: 500; font-size:14px; color:var(--text-muted);">
+                                @(User.IsInRole("Admin") ? "Admin Panel" : (User.IsInRole("Recepcionista") ? "Panel Recepción" : (User.IsInRole("Entrenador") ? "Panel Entrenador" : (User.Identity?.Name ?? "Portal Socio"))))
+                            </span>
+                            <div class="dfit-avatar">
+                                @(User.IsInRole("Admin") ? "A" : (User.IsInRole("Recepcionista") ? "R" : (User.IsInRole("Entrenador") ? "E" : (User.Identity?.Name?.Length > 0 ? User.Identity.Name.Substring(0, 1).ToUpper() : "S"))))
+                            </div>
+                        </a>
+                    </div>
                 </header>
                 
                 <div class="content-body">
@@ -85,6 +93,30 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/dfit-sincronizacion-sesion.js" asp-append-version="true"></script>
+    <script>
+        (function() {
+            var toggleBtn = document.getElementById('sidebarToggleBtn');
+            var closeBtn = document.getElementById('sidebarCloseBtn');
+            var sidebar = document.getElementById('appSidebar');
+            var backdrop = document.getElementById('sidebarBackdrop');
+
+            function openSidebar() {
+                if (sidebar) sidebar.classList.add('open');
+                if (backdrop) backdrop.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSidebar() {
+                if (sidebar) sidebar.classList.remove('open');
+                if (backdrop) backdrop.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            if (toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+            if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+            if (backdrop) backdrop.addEventListener('click', closeSidebar);
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

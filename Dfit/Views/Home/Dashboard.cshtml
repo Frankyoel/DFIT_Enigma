@@ -26,7 +26,7 @@
         <table class="formal-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>DNI</th>
                     <th>Nombre Completo</th>
                     <th>Correo</th>
                     <th>Rol</th>
@@ -40,7 +40,7 @@
                 @foreach (var user in Model)
                 {
                     <tr>
-                        <td class="text-muted">#@user.Id</td>
+                        <td>@(string.IsNullOrEmpty(user.DNI) ? "—" : user.DNI)</td>
                         <td style="font-weight: 500;">@user.Nombres @user.Apellidos</td>
                         <td>@user.Correo</td>
                         <td>@user.Rol</td>
